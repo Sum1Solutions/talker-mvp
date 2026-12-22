@@ -2,28 +2,8 @@ import React, { useState, useEffect, useLayoutEffect, useCallback } from 'react'
 import Keyboard from './Keyboard';
 import OutputPanel from './OutputPanel';
 import PredictionBar from './PredictionBar';
+import { predict } from './predict';
 import FloatingButton from './FloatingButton';
-
-// Word prediction is disabled until there is a real prediction source.
-// The only backend route (worker/index.ts) is a six-word stub and is not
-// deployed by Cloudflare Pages anyway, so /api/predict returned 405 and the
-// bar never appeared. Flip this on once a source exists (2026-11-18).
-const PREDICTION_ENABLED = false;
-
-async function fetchPredictions(text: string): Promise<string[]> {
-  if (!PREDICTION_ENABLED) return [];
-  try {
-    const res = await fetch('/api/predict', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text }),
-    });
-    const data = await res.json();
-    return data.suggestions ?? [];
-  } catch {
-    return [];
-  }
-}
 
 const PHRASE_BUTTONS = [
   { emoji: '🙄', text: "I don't mean to be a pain in the ass, but " },
@@ -172,16 +152,9 @@ export default function App() {
     utterRef.current = null;
   };
 
+  // Prediction runs on the device (src/predict.ts); no request is made.
   useEffect(() => {
-    const timer = setTimeout(async () => {
-      if (currentText.trim().length) {
-        const p = await fetchPredictions(currentText);
-        setPredictions(p);
-      } else {
-        setPredictions([]);
-      }
-    }, 300);
-    return () => clearTimeout(timer);
+    setPredictions(predict(currentText));
   }, [currentText]);
 
   // Add global keyboard event listener for Enter key and handle space bar focus issues

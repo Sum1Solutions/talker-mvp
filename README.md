@@ -54,11 +54,7 @@ npm run preview
    ```bash
    wrangler pages deploy dist --project-name talker-mvp
    ```
-6. **Deploy the API worker:**
-   ```bash
-   wrangler deploy worker/index.ts --name talker-mvp-api
-   ```
-7. **Visit your deployed site:**
+6. **Visit your deployed site:**
    - You’ll get a public URL (e.g., `https://talker-mvp.pages.dev`).
    - Open this URL on any tablet browser.
 
@@ -90,7 +86,7 @@ git commit -m "Initial working Talker MVP"
 |------|---------|
 | `public/` | Static assets + PWA manifest |
 | `src/` | React TypeScript front‑end |
-| `worker/` | Cloudflare Worker (stubbed predictions) |
+| `src/predict.ts` | On-device word prediction (no network, nothing stored) |
 | `wrangler.toml` | Pages + Worker config |
 | `tsconfig.json` | TS settings |
 | `vite.config.ts` | Dev/build config |
